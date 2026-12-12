@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,29 +6,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PR SOCIAL AUTO</title>
 <style>
-body{font-family:Arial;background:#101827;color:white;margin:0;padding:20px}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial}
 .container{max-width:500px;margin:auto}
-h1{color:#35d399;text-align:center}
-.card{background:#1e293b;padding:20px;border-radius:14px;margin-top:20px}
-input,button{width:100%;padding:13px;margin-top:12px;box-sizing:border-box;border:0;border-radius:8px}
+h1{text-align:center;color:#35d399}
+.card{background:#1e293b;padding:20px;border-radius:12px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;border:0;font-size:16px}
+input,select{background:#334155;color:white}
 button{background:#10b981;color:white;font-weight:bold}
-p{color:#cbd5e1}
+.info{color:#cbd5e1;font-size:14px}
+.status{color:#fbbf24}
 </style>
 </head>
 <body>
 <div class="container">
+
 <h1>PR SOCIAL AUTO</h1>
+<p style="text-align:center">Tableau de bord automatique</p>
+
 <div class="card">
-<h2>Tableau de bord</h2>
-<p>Bienvenue sur votre interface PR SOCIAL AUTO.</p>
-<p>Solde : <strong>Non connecté</strong></p>
-<input type="text" placeholder="Nom du compte">
-<input type="text" placeholder="Lien du service">
-<input type="number" placeholder="Quantité">
-<button onclick="alert('Interface prête. Connexion serveur nécessaire.')">
-LANCER
-</button>
+<h3>Mon compte</h3>
+<p>Solde : <strong id="balance">—</strong></p>
+<p class="info">Connexion serveur requise pour afficher le solde.</p>
 </div>
+
+<div class="card">
+<h3>Nouvelle commande</h3>
+
+<label>Réseau social</label>
+<select id="network">
+<option>Instagram</option>
+<option>Facebook</option>
+<option>TikTok</option>
+<option>YouTube</option>
+</select>
+
+<label>Service</label>
+<select id="service">
+<option value="">Choisir un service</option>
+<option>Followers</option>
+<option>Likes</option>
+<option>Views</option>
+<option>Comments</option>
+</select>
+
+<label>Lien du profil ou publication</label>
+<input id="link" placeholder="https://...">
+
+<label>Quantité</label>
+<input id="quantity" type="number" min="1" placeholder="Ex: 100">
+
+<button onclick="sendOrder()">Envoyer la commande</button>
+
+<p id="message" class="status"></p>
 </div>
+
+<div class="card">
+<h3>Mes commandes</h3>
+<p id="orders" class="info">Aucune commande affichée.</p>
+</div>
+
+<p class="info" style="text-align:center">
+PR SOCIAL AUTO · Version navigateur
+</p>
+</div>
+
+<script>
+async function sendOrder(){
+ const message=document.getElementById("message");
+ const link=document.getElementById("link").value.trim();
+ const quantity=Number(document.getElementById("quantity").value);
+ const service=document.getElementById("service").value;
+ const network=document.getElementById("network").value;
+
+ if(!link || !service || !quantity || quantity<1){
+  message.textContent="Veuillez remplir tous les champs.";
+  return;
+ }
+
+ message.textContent="Connexion au serveur...";
+ try{
+  const response=await fetch("/api/order",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({network,service,link,quantity})
+  });
+  const data=await response.json();
+  message.textContent=data.message || "Réponse reçue du serveur.";
+ }catch(error){
+  message.textContent="Serveur non connecté. Configuration nécessaire.";
+ }
+}
+</script>
 </body>
-</html>
+  </html>
+  
